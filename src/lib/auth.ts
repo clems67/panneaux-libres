@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { RequestHandler } from '@sveltejs/kit';
 
 /**
  * Whether the current session carries valid (and non-expired) auth claims
@@ -18,3 +19,27 @@ export const getPostLoginRedirect = (redirectTo: string | null): string => {
 
 	return '/';
 };
+
+export function withAuth(handler: RequestHandler): RequestHandler {
+	return async (event) => {
+		const { data, error } = await event.locals.supabase.auth.getUser();
+
+		if (error) {
+			if (error.status === 401) {
+				await event.locals.supabase.auth.signOut();
+
+				return Response.json({ error: 'Unauthorized' }, { status: 401 });
+			}
+
+			console.error('Authentication check failed:', error);
+
+			return Response.json({ error: 'Authentication service unavailable' }, { status: 503 });
+		}
+
+		if (!data.user) {
+			return Response.json({ error: 'Unauthorized' }, { status: 401 });
+		}
+
+		return handler(event);
+	};
+}

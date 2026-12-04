@@ -4,7 +4,8 @@
 	import { invalidate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import MenuIcon from '@lucide/svelte/icons/menu';
-	import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+	import { Menu } from '@skeletonlabs/skeleton-svelte';
+	import { resolve } from '$app/paths';
 
 	let { data, children } = $props();
 	let { supabase, claims } = $derived(data);
@@ -47,10 +48,9 @@
 				<Menu.Positioner>
 					<Menu.Content>
 						<Menu.Item value="new">
-							<Menu.ItemText>New File</Menu.ItemText>
-						</Menu.Item>
-						<Menu.Item value="open">
-							<Menu.ItemText>Open File</Menu.ItemText>
+							<Menu.ItemText>
+								<a href={resolve('user_management')}>Gestion utilisateurs</a>
+							</Menu.ItemText>
 						</Menu.Item>
 					</Menu.Content>
 				</Menu.Positioner>
