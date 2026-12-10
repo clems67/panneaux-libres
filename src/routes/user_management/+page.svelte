@@ -8,7 +8,7 @@
 
 	let invitation_id = $state('');
 
-	let url = $derived(PUBLIC_SITE_URL + 'invitation/' + invitation_id);
+	let url = $derived(`${PUBLIC_SITE_URL}signup?invitationId=${invitation_id}`);
 
 	async function create_invitation() {
 		invitation_id = await createInvitation(supabase);
@@ -25,7 +25,7 @@
 	</button>
 
 	{#if invitation_id}
-		<input type="text" class="input flex-1 max-w-xl" value={url} readonly />
+		<input type="text" class="input max-w-xl flex-1" value={url} readonly />
 		<button type="button" class="flex items-center gap-3" onclick={copyUrl}>
 			<p>Copier le lien</p>
 			<Copy size={18} />

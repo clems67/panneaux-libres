@@ -9,7 +9,8 @@ CREATE TABLE public.invitations (
         ON DELETE CASCADE,
 
     invitee UUID DEFAULT NULL
-        REFERENCES auth.users(id),
+        REFERENCES auth.users(id)
+        ON DELETE CASCADE,
 
     CONSTRAINT invitations_no_self_invite
         CHECK (invitee IS NULL OR invitee <> inviter)
