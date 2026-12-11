@@ -19,6 +19,23 @@ export const POST: RequestHandler = withAuth(async ({ locals, request }) => {
 		});
 	}
 
+	if (data.length > 0) {
+		const { error: historyError } = await locals.supabase
+			.from('panneaux_historique')
+			.insert({ panneaux_id: id, status: new_status });
+
+		if (historyError) {
+			console.error('Failed to record panneaux history:', historyError);
+
+			return new Response(JSON.stringify({ error: historyError.message }), {
+				status: 500,
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			});
+		}
+	}
+
 	return new Response(JSON.stringify(data), {
 		status: 200,
 		headers: {
