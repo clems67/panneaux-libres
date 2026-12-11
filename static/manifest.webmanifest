@@ -1,7 +1,7 @@
 {
 	"id": "/",
-	"name": "Coordination Groupes d'Action",
-	"short_name": "Coordination GA",
+	"name": "Panneaux libres",
+	"short_name": "Panneaux libres",
 	"description": "Carte des panneaux d'affichage libres autour de vous.",
 	"lang": "fr",
 	"dir": "ltr",

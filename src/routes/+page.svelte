@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import 'leaflet/dist/leaflet.css';
 	import type { Map } from 'leaflet';
+	import { interpolateColor } from '#lib/marker.ts';
 
 	const CENTER: [number, number] = [48.576, 7.75];
 	const ZOOM = 13;
@@ -80,42 +81,52 @@
 
 			const { panneaux } = await response.json();
 
-			const redIcon = L.icon({
-				iconUrl:
-					'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
-				shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-				popupAnchor: [1, -34],
-				shadowSize: [41, 41]
-			});
+			function createMarkerIcon(n: number) {
+				const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="25" height="41" viewBox="0 0 25 41">
+            <path
+                d="M12.5 0C5.6 0 0 5.6 0 12.5
+                   C0 22 12.5 41 12.5 41
+                   S25 22 25 12.5C25 5.6 19.4 0 12.5 0Z"
+                fill="${interpolateColor(n)}"
+                stroke="#ffffff"
+                stroke-width="1"
+            />
+            <circle cx="12.5" cy="12.5" r="5" fill="white"/>
+        </svg>
+    `;
 
-			const greenIcon = L.icon({
-				iconUrl:
-					'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
-				iconRetinaUrl:
-					'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-				shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-				popupAnchor: [1, -34],
-				shadowSize: [41, 41]
-			});
+				return L.divIcon({
+					className: '',
+					html: svg,
+					iconSize: [25, 41],
+					iconAnchor: [12.5, 41],
+					popupAnchor: [0, -41]
+				});
+			}
 
 			if (map != undefined) {
-				panneaux.forEach((element: { latitude: number; longitude: number; status: boolean; id: string | number | boolean; }) => {
-					L.marker([element.latitude, element.longitude], {
-						icon: element.status ? greenIcon : redIcon
-					})
-						.bindPopup(
-							`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+				panneaux.forEach(
+					(element: {
+						latitude: number;
+						longitude: number;
+						status: boolean;
+						id: string | number | boolean;
+					}) => {
+						L.marker([element.latitude, element.longitude], {
+							icon: element.status ? createMarkerIcon(0) : createMarkerIcon(1)
+						})
+							.bindPopup(
+								`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
 							<br>
 							<br>
 							<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}&status=${element.status}">Changer le statut</a>
 							`
-						)
-						.addTo(map);
-				});
+							)
+							.addTo(map);
+					}
+				);
 			}
 		});
 
