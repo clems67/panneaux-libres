@@ -20,6 +20,11 @@
 </script>
 
 <div class="m-6 flex flex-col items-center gap-5">
+	<a href="/">
+		<button class="rounded bg-gray-500 px-4 py-2 font-bold text-white hover:bg-gray-700">
+			RETOUR
+		</button>
+	</a>
 	<button type="button" class="btn preset-filled" onclick={create_invitation}>
 		Créer un lien d'invitation
 	</button>

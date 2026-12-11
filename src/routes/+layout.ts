@@ -3,6 +3,8 @@ import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/p
 import type { LayoutLoad } from './$types'
 import { createBrowserClient, createServerClient, isBrowser } from '@supabase/ssr'
 
+type ProfileRole = 'admin' | 'animator' | 'basic' | 'pending'
+
 export const load: LayoutLoad = async ({ fetch, data, depends }) => {
   depends('supabase:auth')
 
@@ -33,5 +35,26 @@ export const load: LayoutLoad = async ({ fetch, data, depends }) => {
   const { data: claimsData, error } = await supabase.auth.getClaims()
   const claims = error ? null : claimsData?.claims
 
-  return { supabase, claims }
+  /**
+   * The role comes from `profiles`, which is only readable for the signed-in
+   * user's own row. A user without a profile (invitation not claimed yet) has
+   * no role, which is expected.
+   */
+  let role: ProfileRole | null = null
+
+  if (claims) {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', claims.sub)
+      .maybeSingle()
+
+    if (profileError) {
+      console.error('Profile lookup failed:', profileError)
+    } else {
+      role = (profile?.role as ProfileRole | undefined) ?? null
+    }
+  }
+
+  return { supabase, claims, role }
 }

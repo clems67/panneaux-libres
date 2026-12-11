@@ -8,7 +8,10 @@
 	import { resolve } from '$app/paths';
 
 	let { data, children } = $props();
-	let { supabase, claims } = $derived(data);
+	let { supabase, claims, role } = $derived(data);
+
+	const can_manage_users = $derived(role === 'admin' || role === 'animator');
+
 	onMount(() => {
 		const { data } = supabase.auth.onAuthStateChange((event, _session) => {
 			if (_session?.expires_at !== claims?.exp) {
@@ -40,21 +43,23 @@
 				height="36"
 				class="h-9 w-9 shrink-0 rounded-lg"
 			/>
-			<Menu>
-				<Menu.Trigger class="btn">
-					<MenuIcon />
-				</Menu.Trigger>
+			{#if can_manage_users}
+				<Menu>
+					<Menu.Trigger class="btn">
+						<MenuIcon />
+					</Menu.Trigger>
 
-				<Menu.Positioner>
-					<Menu.Content>
-						<Menu.Item value="new">
-							<Menu.ItemText>
-								<a href={resolve('user_management')}>Gestion utilisateurs</a>
-							</Menu.ItemText>
-						</Menu.Item>
-					</Menu.Content>
-				</Menu.Positioner>
-			</Menu>
+					<Menu.Positioner>
+						<Menu.Content>
+							<Menu.Item value="new">
+								<Menu.ItemText>
+									<a href={resolve('user_management')}>Gestion utilisateurs</a>
+								</Menu.ItemText>
+							</Menu.Item>
+						</Menu.Content>
+					</Menu.Positioner>
+				</Menu>
+			{/if}
 
 			<h2 class="truncate text-base font-semibold sm:text-sm">Panneaux Libres</h2>
 		</div>
