@@ -40,6 +40,8 @@ export function withAuth(handler: RequestHandler): RequestHandler {
 			return Response.json({ error: 'Unauthorized' }, { status: 401 });
 		}
 
+		event.locals.user = data.user;
+
 		return handler(event);
 	};
 }

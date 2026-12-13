@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient, User } from '@supabase/supabase-js'
 
 import type { Database } from './database.types'
 
@@ -9,6 +9,8 @@ declare global {
     // interface Error {}
     interface Locals {
       supabase: SupabaseClient<Database>
+      /** Verified user, set by `withAuth` only. */
+      user: User
     }
     // interface PageState {}
     // interface Platform {}

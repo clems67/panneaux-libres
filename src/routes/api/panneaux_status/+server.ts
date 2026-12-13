@@ -6,7 +6,7 @@ export const POST: RequestHandler = withAuth(async ({ locals, request }) => {
 
 	const { data, error } = await locals.supabase
 		.from('panneaux')
-		.update({ status: new_status })
+		.update({ status: new_status, last_date_change: new Date().toISOString() })
 		.eq('id', id)
 		.select();
 
@@ -22,7 +22,7 @@ export const POST: RequestHandler = withAuth(async ({ locals, request }) => {
 	if (data.length > 0) {
 		const { error: historyError } = await locals.supabase
 			.from('panneaux_historique')
-			.insert({ panneaux_id: id, status: new_status });
+			.insert({ panneaux_id: id, status: new_status, user_id: locals.user.id });
 
 		if (historyError) {
 			console.error('Failed to record panneaux history:', historyError);
