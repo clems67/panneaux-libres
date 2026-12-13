@@ -8,6 +8,8 @@
 	const ZOOM = 13;
 	const STORAGE_KEY = 'panneaux-libres:map-view';
 
+	const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+
 	type MapView = { center: [number, number]; zoom: number };
 
 	function loadMapView(): MapView {
@@ -33,6 +35,16 @@
 		}
 
 		return { center: CENTER, zoom: ZOOM };
+	}
+
+	function getStaleness(panneau: { status: boolean; last_date_change: string }): number {
+		if (!panneau.status) return 1;
+
+		const elapsed = Date.now() - new Date(panneau.last_date_change).getTime();
+
+		if (!Number.isFinite(elapsed)) return 1;
+
+		return Math.min(Math.max(elapsed / STALE_AFTER_MS, 0), 1);
 	}
 
 	let mapElement: HTMLDivElement;
@@ -112,10 +124,11 @@
 						latitude: number;
 						longitude: number;
 						status: boolean;
+						last_date_change: string;
 						id: string | number | boolean;
 					}) => {
 						L.marker([element.latitude, element.longitude], {
-							icon: element.status ? createMarkerIcon(0) : createMarkerIcon(1)
+							icon: createMarkerIcon(getStaleness(element))
 						})
 							.bindPopup(
 								`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
