@@ -1,9 +1,25 @@
 <script lang="ts">
 	import './layout.css';
 	import Install from '#lib/components/Install.svelte';
-	import type { LayoutProps } from './$types';
+	import { invalidate } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import MenuIcon from '@lucide/svelte/icons/menu';
+	import { Menu } from '@skeletonlabs/skeleton-svelte';
+	import { resolve } from '$app/paths';
 
-	let { children }: LayoutProps = $props();
+	let { data, children } = $props();
+	let { supabase, claims, role } = $derived(data);
+
+	const can_manage_users = $derived(role === 'admin' || role === 'animator');
+
+	onMount(() => {
+		const { data } = supabase.auth.onAuthStateChange((event, _session) => {
+			if (_session?.expires_at !== claims?.exp) {
+				invalidate('supabase:auth');
+			}
+		});
+		return () => data.subscription.unsubscribe();
+	});
 </script>
 
 <svelte:head>
@@ -17,9 +33,9 @@
 
 <div class="flex h-dvh flex-col">
 	<header
-		class="relative z-[1000] flex h-[10dvh] max-h-24 min-h-14 shrink-0 items-center justify-between gap-3 bg-[#4c0297] px-4 text-white shadow-md"
+		class="relative z-[1000] flex h-[10dvh] max-h-24 min-h-14 shrink-0 items-center justify-between gap-3 bg-[#4c0297] px-3 text-white shadow-md"
 	>
-		<div class="flex min-w-0 items-center gap-3">
+		<div class="flex items-center">
 			<img
 				src="/icons/icon-192.png"
 				alt=""
@@ -27,7 +43,25 @@
 				height="36"
 				class="h-9 w-9 shrink-0 rounded-lg"
 			/>
-			<h1 class="truncate text-base font-semibold sm:text-lg">Panneaux Libres</h1>
+			{#if can_manage_users}
+				<Menu>
+					<Menu.Trigger class="btn">
+						<MenuIcon />
+					</Menu.Trigger>
+
+					<Menu.Positioner>
+						<Menu.Content>
+							<Menu.Item value="new">
+								<Menu.ItemText>
+									<a href={resolve('user_management')}>Gestion utilisateurs</a>
+								</Menu.ItemText>
+							</Menu.Item>
+						</Menu.Content>
+					</Menu.Positioner>
+				</Menu>
+			{/if}
+
+			<h2 class="truncate text-base font-semibold sm:text-sm">Panneaux Libres</h2>
 		</div>
 
 		<Install />
