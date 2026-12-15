@@ -4,7 +4,8 @@
 	import type { Map } from 'leaflet';
 	import { interpolateColor } from '#lib/marker.ts';
 
-	const CENTER: [number, number] = [48.576, 7.75];
+	// Last resort when the user has no saved view and no city coordinates.
+	const FALLBACK_CENTER: [number, number] = [48.576, 7.75];
 	const ZOOM = 13;
 	const STORAGE_KEY = 'panneaux-libres:map-view';
 
@@ -12,7 +13,7 @@
 
 	type MapView = { center: [number, number]; zoom: number };
 
-	function loadMapView(): MapView {
+	function readSavedMapView(): MapView | null {
 		try {
 			const raw = localStorage.getItem(STORAGE_KEY);
 			if (raw) {
@@ -31,10 +32,53 @@
 				}
 			}
 		} catch {
-			// Ignore invalid or inaccessible storage and fall back to the defaults.
+			// Ignore invalid or inaccessible storage and fall back to the API.
 		}
 
-		return { center: CENTER, zoom: ZOOM };
+		return null;
+	}
+
+	async function fetchCityCenter(): Promise<[number, number] | null> {
+		try {
+			const response = await fetch('/api/city_coordinates', {
+				method: 'GET',
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			});
+
+			if (!response.ok) {
+				throw new Error(`HTTP error: ${response.status}`);
+			}
+
+			const { latitude, longitude } = (await response.json()) as {
+				latitude: number | null;
+				longitude: number | null;
+			};
+
+			if (
+				typeof latitude === 'number' &&
+				Number.isFinite(latitude) &&
+				typeof longitude === 'number' &&
+				Number.isFinite(longitude)
+			) {
+				return [latitude, longitude];
+			}
+		} catch (error) {
+			console.error('Failed to fetch city coordinates:', error);
+		}
+
+		return null;
+	}
+
+	async function loadMapView(): Promise<MapView> {
+		const savedView = readSavedMapView();
+
+		if (savedView) return savedView;
+
+		const cityCenter = await fetchCityCenter();
+
+		return { center: cityCenter ?? FALLBACK_CENTER, zoom: ZOOM };
 	}
 
 	function getStaleness(panneau: { status: boolean; last_date_change: string }): number {
@@ -56,7 +100,9 @@
 		void import('leaflet').then(async ({ default: L }) => {
 			if (destroyed) return;
 
-			const initialView = loadMapView();
+			const initialView = await loadMapView();
+
+			if (destroyed) return;
 
 			map = L.map(mapElement).setView(initialView.center, initialView.zoom);
 
