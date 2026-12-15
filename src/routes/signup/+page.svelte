@@ -16,7 +16,7 @@
 	let error = $state<string | null>(null);
 	let loading = $state(false);
 
-	const canSubmit = $derived(!loading && (!invitationId || invitationStatus === 'valid'));
+	const canSubmit = $derived(invitationStatus === 'valid');
 
 	$effect(() => {
 		const id = invitationId;
@@ -106,6 +106,10 @@
 		{:else if invitationStatus === 'invalid'}
 			<p class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
 				Cette invitation est invalide, a déjà été utilisée, ou n’a pas pu être vérifiée.
+			</p>
+		{:else}
+			<p class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+				Un lien d’invitation est nécessaire.
 			</p>
 		{/if}
 
