@@ -10,7 +10,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 /**
  * Creates an invitation for the signed-in user and returns its id.
  * Only profiles with the `admin` or `animator` role may create invitations
- * (enforced by the table's INSERT policy).
+ * (enforced by the table's INSERT policy). The invitation grants the city of
+ * the inviter, so the policy also requires `city_id` to match that profile.
  *
  * The client must come from the caller: `data.supabase` (created in
  * `+layout.ts`) in the browser, or `event.locals.supabase` on the server.
@@ -30,9 +31,25 @@ export async function createInvitation(supabase: SupabaseClient): Promise<string
 		throw new Error('Authentication required to create an invitation.');
 	}
 
+	const { data: profile, error: profileError } = await supabase
+		.from('profiles')
+		.select('city_id')
+		.eq('id', user.id)
+		.single();
+
+	if (profileError) {
+		throw profileError;
+	}
+
+	if (profile.city_id === null) {
+		throw new Error('A city is required to create an invitation.');
+	}
+
 	const id = crypto.randomUUID();
 
-	const { error } = await supabase.from('invitations').insert({ id, inviter: user.id });
+	const { error } = await supabase
+		.from('invitations')
+		.insert({ id, inviter: user.id, city_id: profile.city_id });
 
 	if (error) {
 		throw error;
