@@ -86,7 +86,7 @@
 
 		const elapsed = Date.now() - new Date(panneau.last_date_change).getTime();
 
-		if (!Number.isFinite(elapsed)) return 1;
+		if (elapsed > STALE_AFTER_MS) return 1;
 
 		return Math.min(Math.max(elapsed / STALE_AFTER_MS, 0), 1);
 	}
@@ -180,7 +180,7 @@
 								`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
 							<br>
 							<br>
-							<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}&status=${element.status}">Changer le statut</a>
+							<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}">Modifier le statut</a>
 							`
 							)
 							.addTo(map);

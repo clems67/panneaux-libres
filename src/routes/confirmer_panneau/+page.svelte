@@ -12,12 +12,6 @@
 	const getParam = (key: string) => page.url.searchParams.get(key);
 
 	let id = $derived(getParam('id'));
-	let status = $derived(getParam('status') === 'true');
-
-	let question = $derived(status ? 'Voulez-vous rendre le point rouge ?' : 'Voulez-vous rendre le point vert ?');
-	let color = $derived(
-		status ? 'bg-red-500 hover:bg-red-700' : 'bg-green-500 hover:bg-green-700'
-	);
 
 	let history = $state<HistoryEntry[]>([]);
 	let history_error = $state<string | null>(null);
@@ -53,10 +47,7 @@
 		})();
 	});
 
-	async function change_status() {
-		const new_status = !status;
-		console.log(new_status);
-
+	async function set_status(new_status: boolean) {
 		const response = await fetch('/api/panneaux_status', {
 			method: 'POST',
 			headers: {
@@ -73,17 +64,27 @@
 	}
 </script>
 
-<div class="flex flex-col items-center">
-	<div class="m-6">{question}</div>
-	<div class="flex gap-4">
-		<button onclick={change_status} class="rounded px-4 py-2 font-bold text-white {color}">
-			OUI
-		</button>
+<div class="flex flex-col items-center m-6">
 		<a href={resolve('/')}>
 			<button class="rounded bg-gray-500 px-4 py-2 font-bold text-white hover:bg-gray-700">
 				ANNULER
 			</button>
 		</a>
+
+	<div class="m-6">Mettre le panneaux en ...</div>
+	<div class="flex gap-4">
+		<button
+			onclick={() => set_status(false)}
+			class="rounded bg-red-500 px-4 py-2 font-bold text-white hover:bg-red-700"
+		>
+			ROUGE
+		</button>
+		<button
+			onclick={() => set_status(true)}
+			class="rounded bg-green-500 px-4 py-2 font-bold text-white hover:bg-green-700"
+		>
+			VERT
+		</button>
 	</div>
 
 	<section class="w-full max-w-md px-4 pb-6 pt-8">
