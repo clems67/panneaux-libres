@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Copy from '@lucide/svelte/icons/copy';
-	import { PUBLIC_SITE_URL } from '$app/env/public';
+	import { page } from '$app/state';
 	import { createInvitation } from '#lib/invitations.ts';
 	import { Toast, createToaster } from '@skeletonlabs/skeleton-svelte';
 
@@ -11,7 +11,7 @@
 
 	let invitation_id = $state('');
 
-	let url = $derived(`${PUBLIC_SITE_URL}signup?invitationId=${invitation_id}`);
+	let url = $derived(`${page.url.origin}/signup?invitationId=${invitation_id}`);
 
 	async function create_invitation() {
 		invitation_id = await createInvitation(supabase);

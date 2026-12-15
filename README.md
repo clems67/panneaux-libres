@@ -19,13 +19,12 @@ npx supabase db reset     # apply the migrations in supabase/migrations
 npm run dev               # http://localhost:5173
 ```
 
-Create a `.env` file with the three variables the app reads (values are printed by
+Create a `.env` file with the two variables the app reads (values are printed by
 `npx supabase start`):
 
 ```sh
 PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
-PUBLIC_SITE_URL=http://localhost:5173
 ```
 
 To generate invitation links you need an admin. After signing up in the app, grant yourself the role
