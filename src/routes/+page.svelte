@@ -13,6 +13,14 @@
 
 	type MapView = { center: [number, number]; zoom: number };
 
+	type Panneau = {
+		latitude: number;
+		longitude: number;
+		status: boolean;
+		last_date_change: string;
+		id: string | number | boolean;
+	};
+
 	function readSavedMapView(): MapView | null {
 		try {
 			const raw = localStorage.getItem(STORAGE_KEY);
@@ -92,6 +100,7 @@
 	}
 
 	let mapElement: HTMLDivElement;
+	let panneauxError = $state(false);
 
 	onMount(() => {
 		let map: Map;
@@ -126,18 +135,25 @@
 					'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 			}).addTo(map);
 
-			const response = await fetch('/api/panneaux', {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json'
+			let panneaux: Panneau[] | null = null;
+
+			try {
+				const response = await fetch('/api/panneaux', {
+					method: 'GET',
+					headers: {
+						'Content-Type': 'application/json'
+					}
+				});
+
+				if (!response.ok) {
+					throw new Error(`HTTP error: ${response.status}`);
 				}
-			});
 
-			if (!response.ok) {
-				throw new Error(`HTTP error: ${response.status}`);
+				({ panneaux } = (await response.json()) as { panneaux: Panneau[] });
+			} catch (error) {
+				console.error('Failed to fetch panneaux:', error);
+				panneauxError = true;
 			}
-
-			const { panneaux } = await response.json();
 
 			function createMarkerIcon(n: number) {
 				const svg = `
@@ -164,28 +180,20 @@
 				});
 			}
 
-			if (map != undefined) {
-				panneaux.forEach(
-					(element: {
-						latitude: number;
-						longitude: number;
-						status: boolean;
-						last_date_change: string;
-						id: string | number | boolean;
-					}) => {
-						L.marker([element.latitude, element.longitude], {
-							icon: createMarkerIcon(getStaleness(element))
-						})
-							.bindPopup(
-								`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
-							<br>
-							<br>
-							<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}">Modifier le statut</a>
-							`
-							)
-							.addTo(map);
-					}
-				);
+			if (map != undefined && panneaux) {
+				panneaux.forEach((element) => {
+					L.marker([element.latitude, element.longitude], {
+						icon: createMarkerIcon(getStaleness(element))
+					})
+						.bindPopup(
+							`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+						<br>
+						<br>
+						<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}">Modifier le statut</a>
+						`
+						)
+						.addTo(map);
+				});
 			}
 		});
 
@@ -196,7 +204,17 @@
 	});
 </script>
 
-<div id="map" bind:this={mapElement}></div>
+<div class="relative h-full">
+	<div id="map" bind:this={mapElement}></div>
+
+	{#if panneauxError}
+		<p
+			class="absolute bottom-4 left-1/2 z-[800] -translate-x-1/2 rounded-lg bg-red-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-lg"
+		>
+			Impossible de charger les panneaux. Vérifiez votre connexion.
+		</p>
+	{/if}
+</div>
 
 <style>
 	#map {

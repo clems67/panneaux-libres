@@ -12,24 +12,29 @@
 
 	const can_manage_users = $derived(role === 'admin' || role === 'animator');
 
+	let online = $state(true);
+
 	onMount(() => {
+		const goOnline = () => (online = true);
+		const goOffline = () => (online = false);
+
+		online = navigator.onLine;
+		window.addEventListener('online', goOnline);
+		window.addEventListener('offline', goOffline);
+
 		const { data } = supabase.auth.onAuthStateChange((event, _session) => {
 			if (_session?.expires_at !== claims?.exp) {
 				invalidate('supabase:auth');
 			}
 		});
-		return () => data.subscription.unsubscribe();
+
+		return () => {
+			window.removeEventListener('online', goOnline);
+			window.removeEventListener('offline', goOffline);
+			data.subscription.unsubscribe();
+		};
 	});
 </script>
-
-<svelte:head>
-	<link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48" />
-	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
-	<link rel="manifest" href="/manifest.webmanifest" />
-	<meta name="theme-color" content="#4c0297" />
-	<meta name="application-name" content="Panneaux Libres" />
-	<meta name="apple-mobile-web-app-title" content="Panneaux" />
-</svelte:head>
 
 <div class="flex h-dvh flex-col">
 	<header
@@ -66,6 +71,15 @@
 
 		<Install />
 	</header>
+
+	{#if !online}
+		<p
+			role="status"
+			class="shrink-0 bg-amber-100 px-3 py-1.5 text-center text-xs font-semibold text-amber-900"
+		>
+			Hors ligne — les modifications ne seront pas enregistrées.
+		</p>
+	{/if}
 
 	<main class="min-h-0 flex-1 overflow-y-auto">
 		{@render children()}
