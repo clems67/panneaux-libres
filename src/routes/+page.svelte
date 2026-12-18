@@ -18,8 +18,18 @@
 		longitude: number;
 		status: boolean;
 		last_date_change: string;
+		description: string | null;
 		id: string | number | boolean;
 	};
+
+	function escapeHtml(value: string): string {
+		return value
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
 
 	function readSavedMapView(): MapView | null {
 		try {
@@ -186,7 +196,9 @@
 						icon: createMarkerIcon(getStaleness(element))
 					})
 						.bindPopup(
-							`<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+							`
+							${element.description ? `<p>${escapeHtml(element.description)}</p>` : ''}
+							<a href="https://www.google.com/maps?q=${element.latitude},${element.longitude}" target="_blank" rel="noopener noreferrer">Google Maps</a>
 						<br>
 						<br>
 						<a href="/confirmer_panneau?id=${encodeURIComponent(element.id)}">Modifier le statut</a>
