@@ -16,11 +16,15 @@
 	const STORAGE_KEY = 'panneaux-libres:marker-option';
 
 	const markerOptions = [
-		{ value: 'panneaux', label: 'Panneaux' },
+		{ value: 'panneaux', label: 'Panneaux libres' },
 		{ value: 'porte-a-porte', label: 'Porte à porte' }
 	];
 
 	let markerOption = $state('panneaux');
+
+	const markerOptionLabel = $derived(
+		markerOptions.find((item) => item.value === markerOption)?.label ?? markerOptions[0].label
+	);
 
 	function setMarkerOption(value: string, persist = true) {
 		if (!markerOptions.some((item) => item.value === value)) return;
@@ -66,11 +70,11 @@
 
 <div class="flex h-dvh flex-col">
 	<header
-		class="relative z-[1000] flex h-[10dvh] max-h-24 min-h-14 shrink-0 items-center justify-between gap-3 bg-[#4c0297] px-3 text-white shadow-md"
+		class="relative z-[1000] flex h-[10dvh] max-h-24 min-h-14 shrink-0 items-center justify-between gap-3 bg-[linear-gradient(to_right,var(--color-blue-600)_0%,var(--color-white)_35%,var(--color-white)_65%,var(--color-red-600)_100%)] px-3 text-white shadow-md [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]"
 	>
-		<div class="flex items-center">
+		<div class="flex min-w-0 items-center gap-2">
 			<img
-				src="/icons/icon-192.png"
+				src="/icons/Favicon-M27.svg"
 				alt=""
 				width="36"
 				height="36"
@@ -112,7 +116,7 @@
 										href={resolve('user_management')}
 										class="block w-full px-3 py-2 text-sm text-inherit no-underline"
 									>
-										Gestion utilisateurs
+										Gestion des utilisateurs
 									</a>
 								</Menu.ItemText>
 							</Menu.Item>
@@ -121,7 +125,11 @@
 				</Menu>
 			{/if}
 
-			<h2 class="truncate text-base font-semibold sm:text-sm">Panneaux Libres</h2>
+			<h2
+				class="flex min-w-0 items-center gap-2 rounded-full border border-gray-200 bg-white/95 px-3 py-1.5 text-sm font-bold text-gray-900 shadow-md [text-shadow:none]"
+			>
+				<span class="truncate">{markerOptionLabel}</span>
+			</h2>
 		</div>
 
 		<Install />

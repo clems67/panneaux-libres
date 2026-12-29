@@ -8,7 +8,7 @@
 	};
 
 	const BUTTON_CLASS =
-		'flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-semibold whitespace-nowrap text-[#4c0297] shadow-sm transition hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4';
+		'flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-semibold whitespace-nowrap text-black [text-shadow:none] transition hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4';
 
 	let promptEvent = $state<InstallPromptEvent | null>(null);
 	let installed = $state(false);
