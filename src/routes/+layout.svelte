@@ -1,10 +1,11 @@
 <script lang="ts">
 	import './layout.css';
 	import Install from '#lib/components/Install.svelte';
-	import { invalidate } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import { Menu } from '@skeletonlabs/skeleton-svelte';
 	import { resolve } from '$app/paths';
 
@@ -35,6 +36,11 @@
 			} catch {
 				/* ignore */
 			}
+	}
+
+	async function signOut() {
+		await supabase.auth.signOut();
+		await goto(resolve('/login'));
 	}
 
 	let online = $state(true);
@@ -81,7 +87,11 @@
 				class="h-9 w-9 shrink-0 rounded-lg"
 			/>
 			{#if can_manage_users}
-				<Menu>
+				<Menu
+					onSelect={(details) => {
+						if (details.value === 'sign-out') signOut();
+					}}
+				>
 					<Menu.Trigger class="btn">
 						<MenuIcon />
 					</Menu.Trigger>
@@ -118,6 +128,18 @@
 									>
 										Gestion des utilisateurs
 									</a>
+								</Menu.ItemText>
+							</Menu.Item>
+							<Menu.Separator class="bg-surface-300-700 my-1.5 h-px" />
+							<Menu.Item
+								value="sign-out"
+								class="hover:bg-surface-200-800 data-highlighted:bg-surface-200-800 cursor-pointer rounded-md outline-none"
+							>
+								<Menu.ItemText class="flex-1">
+									<span class="flex items-center gap-2 px-3 py-2 text-sm">
+										<LogOutIcon class="size-4" />
+										Déconnecter
+									</span>
 								</Menu.ItemText>
 							</Menu.Item>
 						</Menu.Content>
