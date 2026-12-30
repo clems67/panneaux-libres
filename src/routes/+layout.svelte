@@ -86,40 +86,39 @@
 				height="36"
 				class="h-9 w-9 shrink-0 rounded-lg"
 			/>
-			{#if can_manage_users}
-				<Menu
-					onSelect={(details) => {
-						if (details.value === 'sign-out') signOut();
-					}}
-				>
-					<Menu.Trigger class="btn">
-						<MenuIcon />
-					</Menu.Trigger>
 
-					<Menu.Positioner class="z-50">
-						<Menu.Content
-							class="border-surface-300-700 bg-surface-50-950 text-surface-950-50 min-w-52 rounded-lg border p-1.5 shadow-lg"
-						>
-							{#each markerOptions as item (item)}
-								<Menu.OptionItem
-									type="radio"
-									checked={item.value === markerOption}
-									value={item.value}
-									onCheckedChange={() => setMarkerOption(item.value)}
-									class="hover:bg-surface-200-800 data-highlighted:bg-surface-200-800 flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm outline-none"
-								>
-									<Menu.ItemText>{item.label}</Menu.ItemText>
-									<Menu.ItemIndicator
-										class="text-primary-600-400 hidden data-[state=checked]:block"
-									>
-										<CheckIcon class="size-4" />
-									</Menu.ItemIndicator>
-								</Menu.OptionItem>
-							{/each}
-							<Menu.Separator class="bg-surface-300-700 my-1.5 h-px" />
+			<Menu
+				onSelect={(details) => {
+					if (details.value === 'sign-out') signOut();
+				}}
+			>
+				<Menu.Trigger class="btn">
+					<MenuIcon />
+				</Menu.Trigger>
+
+				<Menu.Positioner class="z-50">
+					<Menu.Content
+						class="min-w-52 rounded-lg border border-surface-300-700 bg-surface-50-950 p-1.5 text-surface-950-50 shadow-lg"
+					>
+						{#each markerOptions as item (item)}
+							<Menu.OptionItem
+								type="radio"
+								checked={item.value === markerOption}
+								value={item.value}
+								onCheckedChange={() => setMarkerOption(item.value)}
+								class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-surface-200-800 data-highlighted:bg-surface-200-800"
+							>
+								<Menu.ItemText>{item.label}</Menu.ItemText>
+								<Menu.ItemIndicator class="hidden text-primary-600-400 data-[state=checked]:block">
+									<CheckIcon class="size-4" />
+								</Menu.ItemIndicator>
+							</Menu.OptionItem>
+						{/each}
+						<Menu.Separator class="my-1.5 h-px bg-surface-300-700" />
+						{#if can_manage_users}
 							<Menu.Item
 								value="new"
-								class="hover:bg-surface-200-800 data-highlighted:bg-surface-200-800 rounded-md outline-none"
+								class="rounded-md outline-none hover:bg-surface-200-800 data-highlighted:bg-surface-200-800"
 							>
 								<Menu.ItemText class="flex-1">
 									<a
@@ -130,22 +129,21 @@
 									</a>
 								</Menu.ItemText>
 							</Menu.Item>
-							<Menu.Separator class="bg-surface-300-700 my-1.5 h-px" />
-							<Menu.Item
-								value="sign-out"
-								class="hover:bg-surface-200-800 data-highlighted:bg-surface-200-800 cursor-pointer rounded-md outline-none"
-							>
-								<Menu.ItemText class="flex-1">
-									<span class="flex items-center gap-2 px-3 py-2 text-sm">
-										<LogOutIcon class="size-4" />
-										Déconnecter
-									</span>
-								</Menu.ItemText>
-							</Menu.Item>
-						</Menu.Content>
-					</Menu.Positioner>
-				</Menu>
-			{/if}
+						{/if}
+						<Menu.Item
+							value="sign-out"
+							class="cursor-pointer rounded-md outline-none hover:bg-surface-200-800 data-highlighted:bg-surface-200-800"
+						>
+							<Menu.ItemText class="flex-1">
+								<span class="flex items-center gap-2 px-3 py-2 text-sm">
+									<LogOutIcon class="size-4" />
+									Déconnecter
+								</span>
+							</Menu.ItemText>
+						</Menu.Item>
+					</Menu.Content>
+				</Menu.Positioner>
+			</Menu>
 
 			<h2
 				class="flex min-w-0 items-center gap-2 rounded-full border border-gray-200 bg-white/95 px-3 py-1.5 text-sm font-bold text-gray-900 shadow-md [text-shadow:none]"
